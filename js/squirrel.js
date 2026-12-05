@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
         hours: `
             <strong>Our Hours 🕐</strong><br><br>
             The Walking Web is open from
-            <strong>9:00 AM–7:00 PM, Monday–Saturday.</strong>
+            <strong>9:00 AM–7:00 PM EST, Monday–Saturday.</strong>
             <br><br>
             We are closed on Sundays.
         `,
@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <strong>booking site.</strong>
             <br><br>
             All inquiries are answered within
-            <strong>24–48 hours.</strong>
+            <strong>24–48 hours. All bookings are in EST timing.</strong>
         `,
 
         pricing: `
