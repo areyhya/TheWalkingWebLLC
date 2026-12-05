@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
             of your project.
             <br><br>
             We recommend booking a
-            <strong>free consultation</strong> so we can
+            <strong>30 minute consultation</strong> so we can
             discuss your goals, vision, and the services
             that best fit your needs.
         `,
@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <strong>hours, contact information, pricing,
         services,</strong> and <strong>how we work.</strong>
         <br><br>
-        For anything else, please book a free
+        For anything else, please book a 30 minute
         consultation and our team can help you out!
     `;
 
