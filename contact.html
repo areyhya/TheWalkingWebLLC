@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -514,9 +515,10 @@
                         </p>
 
                         <p style="margin-bottom: 1rem;">
-            Payment is required to submit your booking request.
-            We will contact you to confirm scheduling.
-            Appointments are nonrefundable. All appointment times are listed in Eastern Time (ET).
+                            Payment is required to submit your booking request.
+                            We will contact you to confirm scheduling.
+                            Appointments are nonrefundable. All appointment
+                            times are listed in Eastern Time (ET).
                         </p>
 
                         <div id="paypal-button-container"></div>
@@ -545,8 +547,10 @@
                     Thank you for choosing The Walking Web LLC.
 
                     We received your paid booking request and will contact
-                    you to confirm your selected date and time. 
-                    As a reminder, all appointments are listed in Eastern ET time.
+                    you to confirm your selected date and time.
+
+                    As a reminder, all appointments are listed in
+                    Eastern Time (ET).
 
                 </div>
 
@@ -623,407 +627,434 @@
     </footer>
 
 
-   
-<!-- PAYMENT AND FORM JAVASCRIPT -->
+    <!-- PAYMENT AND FORM JAVASCRIPT -->
 
-<script>
+    <script>
 
-    const WORKER_URL =
-        "https://walking-web-payments.areyhya.workers.dev";
+        const WORKER_URL =
+            "https://walking-web-payments.areyhya.workers.dev";
 
-    const form =
-        document.getElementById("booking-form");
+        const form =
+            document.getElementById("booking-form");
 
-    const successMessage =
-        document.getElementById("success-message");
+        const successMessage =
+            document.getElementById("success-message");
 
-    const errorMessage =
-        document.getElementById("error-message");
+        const errorMessage =
+            document.getElementById("error-message");
 
-    const dateInput =
-        document.getElementById("callback-date");
+        const dateInput =
+            document.getElementById("callback-date");
 
-    const timeInput =
-        document.getElementById("callback-time");
+        const timeInput =
+            document.getElementById("callback-time");
 
-    const paymentStatus =
-        document.getElementById("payment-status");
+        const paymentStatus =
+            document.getElementById("payment-status");
 
-    const paypalContainer =
-        document.getElementById("paypal-button-container");
+        const paypalContainer =
+            document.getElementById("paypal-button-container");
 
-    let paymentInProgress = false;
-    let pendingBooking = null;
-
-
-    /* ==============================
-       PREVENT PAST DATES
-    ============================== */
-
-    function updateMinimumBookingDate() {
-
-        const easternParts = new Intl.DateTimeFormat("en-US", {
-            timeZone: "America/New_York",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit"
-        }).formatToParts(new Date());
-
-        const getPart = (type) =>
-            easternParts.find(part => part.type === type).value;
-
-        const todayEastern =
-            `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
-
-        dateInput.min = todayEastern;
-    }
-
-    // Set the minimum date when the page loads.
-    updateMinimumBookingDate();
-
-    // Refresh it if the customer returns to the date field.
-    dateInput.addEventListener("focus", updateMinimumBookingDate);
+        let paymentInProgress = false;
+        let pendingBooking = null;
 
 
-    /* ==============================
-       PREVENT PAST APPOINTMENT TIMES
-    ============================== */
+        /* ==============================
+           PREVENT PAST DATES
+        ============================== */
 
-    function updateAvailableTimes() {
+        function updateMinimumBookingDate() {
 
-        const selectedDate = dateInput.value;
+            const easternParts = new Intl.DateTimeFormat("en-US", {
+                timeZone: "America/New_York",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit"
+            }).formatToParts(new Date());
 
-        const easternParts = new Intl.DateTimeFormat("en-US", {
-            timeZone: "America/New_York",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-            hour: "2-digit",
-            minute: "2-digit",
-            hourCycle: "h23"
-        }).formatToParts(new Date());
+            const getPart = (type) =>
+                easternParts.find(part => part.type === type).value;
 
-        const getPart = (type) =>
-            easternParts.find(part => part.type === type).value;
+            const todayEastern =
+                `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
 
-        const todayEastern =
-            `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
-
-        const currentMinutes =
-            Number(getPart("hour")) * 60 +
-            Number(getPart("minute"));
-
-        for (const option of timeInput.options) {
-
-            if (!option.value) continue;
-
-            const [time, period] = option.value.split(" ");
-            const [hour, minute] = time.split(":").map(Number);
-
-            let appointmentHour = hour % 12;
-
-            if (period === "PM") {
-                appointmentHour += 12;
-            }
-
-            const appointmentMinutes =
-                appointmentHour * 60 + minute;
-
-            option.disabled =
-                selectedDate === todayEastern &&
-                appointmentMinutes <= currentMinutes;
+            dateInput.min = todayEastern;
         }
 
-        if (timeInput.selectedOptions[0]?.disabled) {
-            timeInput.value = "";
-        }
-    }
+        // Set the minimum date when the page loads.
+        updateMinimumBookingDate();
 
-    // Check available times when the page first loads.
-    updateAvailableTimes();
-
-    // Refresh times when the selected date changes.
-    dateInput.addEventListener("change", updateAvailableTimes);
-
-    // Also refresh when the customer returns to the time field.
-    timeInput.addEventListener("focus", updateAvailableTimes);
+        // Refresh it if the customer returns to the date field.
+        dateInput.addEventListener("focus", updateMinimumBookingDate);
 
 
-    /* ==============================
-       MESSAGE HELPERS
-    ============================== */
+        /* ==============================
+           PREVENT PAST APPOINTMENT TIMES
+        ============================== */
 
-    function showError(message) {
+        function updateAvailableTimes() {
 
-        errorMessage.textContent = message;
+            const selectedDate = dateInput.value;
 
-        errorMessage.style.display = "block";
+            const easternParts = new Intl.DateTimeFormat("en-US", {
+                timeZone: "America/New_York",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23"
+            }).formatToParts(new Date());
 
-        paymentStatus.textContent = "";
+            const getPart = (type) =>
+                easternParts.find(part => part.type === type).value;
 
-    }
+            const todayEastern =
+                `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
 
+            const currentMinutes =
+                Number(getPart("hour")) * 60 +
+                Number(getPart("minute"));
 
-    /* ==============================
-       WORKER REQUEST
-    ============================== */
+            for (const option of timeInput.options) {
 
-    async function postToWorker(endpoint, payload) {
+                if (!option.value) continue;
 
-        const response = await fetch(
-            `${WORKER_URL}${endpoint}`,
-            {
-                method: "POST",
+                const [time, period] = option.value.split(" ");
+                const [hour, minute] = time.split(":").map(Number);
 
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                let appointmentHour = hour % 12;
 
-                body: JSON.stringify(payload)
+                if (period === "PM") {
+                    appointmentHour += 12;
+                }
+
+                const appointmentMinutes =
+                    appointmentHour * 60 + minute;
+
+                option.disabled =
+                    selectedDate === todayEastern &&
+                    appointmentMinutes <= currentMinutes;
             }
-        );
 
-        const result = await response.json();
+            if (timeInput.selectedOptions[0]?.disabled) {
+                timeInput.value = "";
+            }
 
-        if (!response.ok || !result.success) {
+        }
 
-            throw new Error(
-                result.message || "The request could not be completed."
+        // Check available times when the page first loads.
+        updateAvailableTimes();
+
+        // Refresh times when the selected date changes.
+        dateInput.addEventListener("change", updateAvailableTimes);
+
+        // Also refresh when the customer returns to the time field.
+        timeInput.addEventListener("focus", updateAvailableTimes);
+
+
+        /* ==============================
+           MESSAGE HELPERS
+        ============================== */
+
+        function showError(message) {
+
+            errorMessage.textContent = message;
+
+            errorMessage.style.display = "block";
+
+            paymentStatus.textContent = "";
+
+        }
+
+
+        /* ==============================
+           WORKER REQUEST
+        ============================== */
+
+        async function postToWorker(endpoint, payload) {
+
+            const response = await fetch(
+                `${WORKER_URL}${endpoint}`,
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify(payload)
+                }
             );
 
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message || "The request could not be completed."
+                );
+
+            }
+
+            return result;
+
         }
 
-        return result;
 
-    }
+        /* ==============================
+           COLLECT BOOKING DETAILS
+        ============================== */
 
+        function getBookingDetails() {
 
-    /* ==============================
-       COLLECT BOOKING DETAILS
-    ============================== */
+            return {
 
-    function getBookingDetails() {
+                name: document.getElementById("name").value.trim(),
 
-        return {
+                company: document.getElementById("company").value.trim(),
 
-            name: document.getElementById("name").value.trim(),
+                email: document.getElementById("email").value.trim(),
 
-            company: document.getElementById("company").value.trim(),
+                phone: document.getElementById("phone").value.trim(),
 
-            email: document.getElementById("email").value.trim(),
+                service: document.getElementById("service").value,
 
-            phone: document.getElementById("phone").value.trim(),
+                preferredDate: dateInput.value,
 
-            service: document.getElementById("service").value,
-
-            preferredDate: dateInput.value,
-
-            preferredTime: timeInput.value
-
-        };
-
-    }
-
-
-    /* ==============================
-       LOAD PAYPAL
-    ============================== */
-
-    async function loadPayPal() {
-
-        try {
-
-            paymentStatus.textContent =
-                "Loading secure checkout...";
-
-            const configResponse = await fetch(
-                `${WORKER_URL}/api/config`
-            );
-
-            if (!configResponse.ok) {
-
-                throw new Error(
-                    "Unable to connect to payment settings."
-                );
-
-            }
-
-            const config = await configResponse.json();
-
-            if (!config.clientId) {
-
-                throw new Error(
-                    "PayPal configuration is missing."
-                );
-
-            }
-
-            const paypalScript =
-                document.createElement("script");
-
-            paypalScript.src =
-                "https://www.paypal.com/sdk/js?client-id=" +
-                encodeURIComponent(config.clientId) +
-                "&currency=USD&intent=capture";
-
-            paypalScript.onload = renderPayPalButtons;
-
-            paypalScript.onerror = function () {
-
-                showError(
-                    "PayPal checkout could not be loaded. Please refresh and try again."
-                );
+                preferredTime: timeInput.value
 
             };
 
-            document.head.appendChild(paypalScript);
+        }
 
-        } catch (error) {
 
-            console.error(error);
+        /* ==============================
+           LOAD PAYPAL
+        ============================== */
 
-            showError(error.message);
+        async function loadPayPal() {
+
+            try {
+
+                paymentStatus.textContent =
+                    "Loading secure checkout...";
+
+                const configResponse = await fetch(
+                    `${WORKER_URL}/api/config`
+                );
+
+                if (!configResponse.ok) {
+
+                    throw new Error(
+                        "Unable to connect to payment settings."
+                    );
+
+                }
+
+                const config = await configResponse.json();
+
+                if (!config.clientId) {
+
+                    throw new Error(
+                        "PayPal configuration is missing."
+                    );
+
+                }
+
+                const paypalScript =
+                    document.createElement("script");
+
+                paypalScript.src =
+                    "https://www.paypal.com/sdk/js?client-id=" +
+                    encodeURIComponent(config.clientId) +
+                    "&currency=USD&intent=capture";
+
+                paypalScript.onload = renderPayPalButtons;
+
+                paypalScript.onerror = function () {
+
+                    showError(
+                        "PayPal checkout could not be loaded. Please refresh and try again."
+                    );
+
+                };
+
+                document.head.appendChild(paypalScript);
+
+            } catch (error) {
+
+                console.error(error);
+
+                showError(error.message);
+
+            }
 
         }
 
-    }
+
+        /* ==============================
+           RENDER PAYPAL BUTTONS
+        ============================== */
+
+        function renderPayPalButtons() {
+
+            paymentStatus.textContent = "";
+
+            paypal.Buttons({
+
+                /* Validate the form first */
+
+                onClick: function (data, actions) {
+
+                    if (!form.reportValidity()) {
+
+                        return actions.reject();
+
+                    }
+
+                    if (paymentInProgress) {
+
+                        return actions.reject();
+
+                    }
+
+                    pendingBooking = getBookingDetails();
+
+                    return actions.resolve();
+
+                },
 
 
-    /* ==============================
-       RENDER PAYPAL BUTTONS
-    ============================== */
+                /* Create PayPal order */
 
-    function renderPayPalButtons() {
-
-        paymentStatus.textContent = "";
-
-        paypal.Buttons({
-
-            /* Validate the form first */
-
-            onClick: function (data, actions) {
-
-                if (!form.reportValidity()) {
-
-                    return actions.reject();
-
-                }
-
-                if (paymentInProgress) {
-
-                    return actions.reject();
-
-                }
-
-                pendingBooking = getBookingDetails();
-
-                return actions.resolve();
-
-            },
-
-
-            /* Create PayPal order */
-
-            createOrder: async function () {
-
-                const result = await postToWorker(
-                    "/api/create-order",
-                    {}
-                );
-
-                return result.orderId;
-
-            },
-
-
-            /* Capture payment and submit booking */
-
-            onApprove: async function (data) {
-
-                if (paymentInProgress) return;
-
-                paymentInProgress = true;
-
-                paypalContainer.style.pointerEvents = "none";
-
-                paymentStatus.textContent =
-                    "Payment approved. Verifying payment and submitting your booking...";
-
-                try {
+                createOrder: async function () {
 
                     const result = await postToWorker(
-                        "/api/capture-order",
+                        "/api/create-order",
                         {
-                            orderID: data.orderID,
                             booking: pendingBooking
                         }
                     );
 
-                    if (result.success) {
+                    return result.orderId;
 
-                        form.style.display = "none";
+                },
 
-                        errorMessage.style.display = "none";
 
-                        successMessage.style.display = "block";
+                /* Capture payment and submit booking */
 
-                        paymentStatus.textContent = "";
+                onApprove: async function (data) {
+
+                    if (paymentInProgress) return;
+
+                    paymentInProgress = true;
+
+                    paypalContainer.style.pointerEvents = "none";
+
+                    paymentStatus.textContent =
+                        "Payment approved. Verifying payment and submitting your booking...";
+
+                    try {
+
+                        const result = await postToWorker(
+                            "/api/capture-order",
+                            {
+                                orderID: data.orderID
+                            }
+                        );
+
+                        if (result.success) {
+
+                            form.style.display = "none";
+
+                            errorMessage.style.display = "none";
+
+                            successMessage.style.display = "block";
+
+                            paymentStatus.textContent = "";
+
+                        }
+
+                    } catch (error) {
+
+                        console.error(error);
+
+                        showError(
+                            error.message +
+                            " If PayPal shows a completed charge, please do not pay again. Contact contact@thewalkingweb.net so we can verify your booking."
+                        );
+
+                        paypalContainer.style.display = "none";
 
                     }
 
-                } catch (error) {
+                },
 
-                    console.error(error);
+
+                /* Customer cancels checkout */
+
+                onCancel: async function (data) {
+
+                    pendingBooking = null;
+
+                    try {
+
+                        const result = await postToWorker(
+                            "/api/release-hold",
+                            {
+                                orderID: data.orderID
+                            }
+                        );
+
+                        if (result.released) {
+
+                            paymentStatus.textContent =
+                                "Checkout cancelled. Your appointment time has been released.";
+
+                        } else {
+
+                            paymentStatus.textContent =
+                                "Checkout cancelled. Your appointment time could not be released immediately and will become available when the temporary hold expires.";
+
+                        }
+
+                    } catch (error) {
+
+                        console.error("Hold release error:", error);
+
+                        paymentStatus.textContent =
+                            "Checkout cancelled. Your temporary appointment hold will expire automatically.";
+
+                    }
+
+                },
+
+
+                /* PayPal error */
+
+                onError: function (error) {
+
+                    console.error("PayPal error:", error);
 
                     showError(
-                        error.message +
-                        " If PayPal shows a completed charge, please do not pay again. Contact contact@thewalkingweb.net so we can verify your booking."
+                        "PayPal encountered a problem. Please refresh the page and try again. If you were charged, contact us before attempting another payment."
                     );
-
-                    paypalContainer.style.display = "none";
 
                 }
 
-            },
+            }).render("#paypal-button-container");
+
+        }
 
 
-            /* Customer cancels checkout */
+        /* ==============================
+           INITIALIZE CHECKOUT
+        ============================== */
 
-            onCancel: function () {
+        loadPayPal();
 
-                paymentStatus.textContent =
-                    "Checkout was cancelled. Your booking has not been submitted.";
-
-                pendingBooking = null;
-
-            },
-
-
-            /* PayPal error */
-
-            onError: function (error) {
-
-                console.error("PayPal error:", error);
-
-                showError(
-                    "PayPal encountered a problem. Please refresh the page and try again. If you were charged, contact us before attempting another payment."
-                );
-
-            }
-
-        }).render("#paypal-button-container");
-
-    }
-
-
-    /* ==============================
-       INITIALIZE CHECKOUT
-    ============================== */
-
-    loadPayPal();
-
-</script>
+    </script>
 
 </body>
 </html>
-
