@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
             <strong>booking site.</strong>
             <br><br>
             All inquiries are answered within
-            <strong>24–48 hours. All bookings are in EST timing.</strong>
+            <strong>24–48 hours. All bookings are in EST time zone.</strong>
         `,
 
         pricing: `
