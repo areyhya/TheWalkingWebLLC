@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -237,8 +236,6 @@
                     <li>
                         <a href="about.html">About Us</a>
                     </li>
-
-                    <!-- Services Dropdown -->
 
                     <li class="dropdown">
 
@@ -681,10 +678,8 @@
             dateInput.min = todayEastern;
         }
 
-        // Set the minimum date when the page loads.
         updateMinimumBookingDate();
 
-        // Refresh it if the customer returns to the date field.
         dateInput.addEventListener("focus", updateMinimumBookingDate);
 
 
@@ -743,13 +738,10 @@
 
         }
 
-        // Check available times when the page first loads.
         updateAvailableTimes();
 
-        // Refresh times when the selected date changes.
         dateInput.addEventListener("change", updateAvailableTimes);
 
-        // Also refresh when the customer returns to the time field.
         timeInput.addEventListener("focus", updateAvailableTimes);
 
 
@@ -825,6 +817,19 @@
                 preferredTime: timeInput.value
 
             };
+
+        }
+
+
+        /* ==============================
+           LOCK OR UNLOCK BOOKING FIELDS
+        ============================== */
+
+        function setBookingFieldsDisabled(disabled) {
+
+            form.querySelectorAll("input, select").forEach(field => {
+                field.disabled = disabled;
+            });
 
         }
 
@@ -908,18 +913,16 @@
                 onClick: function (data, actions) {
 
                     if (!form.reportValidity()) {
-
                         return actions.reject();
-
                     }
 
                     if (paymentInProgress) {
-
                         return actions.reject();
-
                     }
 
                     pendingBooking = getBookingDetails();
+
+                    setBookingFieldsDisabled(true);
 
                     return actions.resolve();
 
@@ -930,14 +933,34 @@
 
                 createOrder: async function () {
 
-                    const result = await postToWorker(
-                        "/api/create-order",
-                        {
-                            booking: pendingBooking
-                        }
-                    );
+                    try {
 
-                    return result.orderId;
+                        if (!pendingBooking) {
+                            throw new Error(
+                                "Please complete the booking form again."
+                            );
+                        }
+
+                        const result = await postToWorker(
+                            "/api/create-order",
+                            {
+                                booking: pendingBooking
+                            }
+                        );
+
+                        return result.orderId;
+
+                    } catch (error) {
+
+                        pendingBooking = null;
+
+                        setBookingFieldsDisabled(false);
+
+                        showError(error.message);
+
+                        throw error;
+
+                    }
 
                 },
 
@@ -998,6 +1021,8 @@
 
                     pendingBooking = null;
 
+                    setBookingFieldsDisabled(false);
+
                     try {
 
                         const result = await postToWorker(
@@ -1037,8 +1062,16 @@
 
                     console.error("PayPal error:", error);
 
+                    if (!paymentInProgress) {
+
+                        pendingBooking = null;
+
+                        setBookingFieldsDisabled(false);
+
+                    }
+
                     showError(
-                        "PayPal encountered a problem. Please refresh the page and try again. If you were charged, contact us before attempting another payment."
+                        "PayPal encountered a problem. Please refresh and try again. If you were charged, contact us before attempting another payment."
                     );
 
                 }
@@ -1058,3 +1091,4 @@
 
 </body>
 </html>
+
