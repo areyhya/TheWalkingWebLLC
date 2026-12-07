@@ -143,23 +143,45 @@
             line-height: 1.6;
         }
 
-        #success-message {
-            display: none;
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: rgba(0, 229, 255, 0.1);
-            border: 1px solid var(--accent-cyan);
-            border-radius: 6px;
-            text-align: center;
-            color: var(--accent-cyan);
-            line-height: 1.6;
-        }
+        
+    #success-message {
+    display: none;
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: rgba(0, 229, 255, 0.1);
+    border: 1px solid var(--accent-cyan);
+    border-radius: 6px;
+    text-align: center;
+    color: var(--accent-cyan);
+    line-height: 1.8;
+}
 
-        #error-message {
-            display: none;
-            margin-top: 1.5rem;
-            padding: 1.25rem;
-            background: rgba(255, 70, 70, 0.1);
+#success-message h1 {
+    margin: 0.5rem 0;
+    font-size: 2rem;
+}
+
+#success-message h2 {
+    margin: 0.75rem 0;
+}
+
+#success-message h3 {
+    margin-top: 1.5rem;
+}
+
+#success-message p {
+    margin: 0.75rem 0;
+}
+
+#success-message strong {
+    font-weight: 700;
+}
+
+#error-message {
+ display: none;
+margin-top: 1.5rem;
+padding: 1.25rem;
+ background: rgba(255, 70, 70, 0.1);
             border: 1px solid #ff4646;
             border-radius: 6px;
             text-align: center;
@@ -531,26 +553,42 @@
                 </form>
 
 
-                <!-- SUCCESS MESSAGE -->
+              <!-- SUCCESS MESSAGE -->
 
-                <div id="success-message">
+<div id="success-message">
 
-                    <strong>
-                        Booking Request Received! ✨
-                    </strong>
+    <h2>✓</h2>
 
-                    <br><br>
+    <h1>Payment Successful!</h1>
 
-                    Thank you for choosing The Walking Web LLC.
+    <h2>Thank You for Booking!</h2>
 
-                    We received your paid booking request and will contact
-                    you to confirm your selected date and time.
+    <p>
+        Your $15.00 payment has been received.
+    </p>
 
-                    As a reminder, all appointments are listed in
-                    Eastern Time (ET).
+    <h3>Your Appointment</h3>
 
-                </div>
+    <p><strong>Name:</strong> <span id="confirmed-name"></span></p>
 
+    <p><strong>Service:</strong> <span id="confirmed-service"></span></p>
+
+    <p><strong>Date:</strong> <span id="confirmed-date"></span></p>
+
+    <p><strong>Time:</strong> <span id="confirmed-time"></span></p>
+
+    <p>
+        Your confirmation email will contain your
+        appointment details and booking management link.
+    </p>
+
+    <p>
+        We look forward to working with you!
+    </p>
+
+    <strong>The Walking Web LLC</strong>
+
+</div>
 
                 <!-- ERROR MESSAGE -->
 
@@ -967,52 +1005,75 @@
 
                 /* Capture payment and submit booking */
 
-                onApprove: async function (data) {
 
-                    if (paymentInProgress) return;
+onApprove: async function (data) {
 
-                    paymentInProgress = true;
+    if (paymentInProgress) return;
 
-                    paypalContainer.style.pointerEvents = "none";
+    paymentInProgress = true;
 
-                    paymentStatus.textContent =
-                        "Payment approved. Verifying payment and submitting your booking...";
+    paypalContainer.style.pointerEvents = "none";
 
-                    try {
+    paymentStatus.textContent =
+        "Payment approved. Verifying payment and submitting your booking...";
 
-                        const result = await postToWorker(
-                            "/api/capture-order",
-                            {
-                                orderID: data.orderID
-                            }
-                        );
+    try {
 
-                        if (result.success) {
+        const result = await postToWorker(
+            "/api/capture-order",
+            {
+                orderID: data.orderID
+            }
+        );
 
-                            form.style.display = "none";
+        if (result.success) {
 
-                            errorMessage.style.display = "none";
+            document.getElementById("confirmed-name").textContent =
+                pendingBooking.name;
 
-                            successMessage.style.display = "block";
+            document.getElementById("confirmed-service").textContent =
+                pendingBooking.service;
 
-                            paymentStatus.textContent = "";
+            document.getElementById("confirmed-date").textContent =
+                pendingBooking.preferredDate;
 
-                        }
+            document.getElementById("confirmed-time").textContent =
+                pendingBooking.preferredTime;
 
-                    } catch (error) {
+            form.style.display = "none";
 
-                        console.error(error);
+            errorMessage.style.display = "none";
 
-                        showError(
-                            error.message +
-                            " If PayPal shows a completed charge, please do not pay again. Contact contact@thewalkingweb.net so we can verify your booking."
-                        );
+            successMessage.style.display = "block";
 
-                        paypalContainer.style.display = "none";
+            paymentStatus.textContent = "";
 
-                    }
+        } else {
 
-                },
+            showError(
+                result.message ||
+                "Payment could not be confirmed. Please contact us before trying again."
+            );
+
+            paypalContainer.style.display = "none";
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        showError(
+            error.message +
+            " If PayPal shows a completed charge, please do not pay again. Contact contact@thewalkingweb.net so we can verify your booking."
+        );
+
+        paypalContainer.style.display = "none";
+
+    }
+
+},
+
 
 
                 /* Customer cancels checkout */
