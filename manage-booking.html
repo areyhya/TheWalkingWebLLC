@@ -1,0 +1,536 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Manage your consultation booking with The Walking Web LLC.">
+  <title>Manage Your Booking | The Walking Web LLC</title>
+
+  <style>
+    :root {
+      --green: #315b46;
+      --green-dark: #234332;
+      --cream: #f8f7f2;
+      --white: #ffffff;
+      --text: #26332b;
+      --muted: #68736b;
+      --border: #dce3dc;
+      --error: #a33b36;
+      --success: #286744;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 18px;
+      background: var(--cream);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand {
+      color: var(--green);
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .header p {
+      color: var(--muted);
+      margin: 6px 0 0;
+    }
+
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: 0 5px 22px rgba(35, 67, 50, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      color: var(--green-dark);
+      font-size: 26px;
+    }
+
+    .intro {
+      margin-top: 0;
+      margin-bottom: 24px;
+      color: var(--muted);
+    }
+
+    .field {
+      margin-bottom: 19px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    input,
+    select {
+      display: block;
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: white;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input:focus,
+    select:focus {
+      outline: 2px solid var(--green);
+      outline-offset: 2px;
+    }
+
+    input[readonly] {
+      background: #f2f4f1;
+      color: var(--muted);
+    }
+
+    .section-title {
+      margin: 26px 0 15px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+      color: var(--green);
+      font-size: 18px;
+    }
+
+    button {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--green);
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--green-dark);
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .message {
+      display: none;
+      margin: 18px 0;
+      padding: 13px 15px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .message.error {
+      display: block;
+      color: var(--error);
+      background: #fff0ef;
+      border: 1px solid #f0d0cd;
+    }
+
+    .message.success {
+      display: block;
+      color: var(--success);
+      background: #edf7ef;
+      border: 1px solid #cce6d2;
+    }
+
+    .message.info {
+      display: block;
+      color: var(--green-dark);
+      background: #eff5f0;
+      border: 1px solid var(--border);
+    }
+
+    .notice {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 8px;
+      background: #f3f5f2;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 24px 12px;
+      }
+
+      .panel {
+        padding: 22px 17px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="brand">The Walking Web LLC</div>
+      <p>Thoughtful digital solutions for growing businesses.</p>
+    </header>
+
+    <section class="panel">
+      <div id="loadingMessage" class="message info">
+        Loading your booking details...
+      </div>
+
+      <div id="bookingContent" class="hidden">
+        <h1>Manage Your Booking</h1>
+        <p class="intro">
+          Review your appointment details and make changes if needed.
+        </p>
+
+        <div id="statusMessage" class="message" role="status" aria-live="polite"></div>
+
+        <form id="bookingForm">
+          <h2 class="section-title">Your Information</h2>
+
+          <div class="field">
+            <label for="customerName">Name</label>
+            <input id="customerName" type="text" readonly>
+          </div>
+
+          <div class="field">
+            <label for="company">Company</label>
+            <input id="company" type="text" readonly>
+          </div>
+
+          <div class="field">
+            <label for="email">Email Address</label>
+            <input id="email" type="email" readonly>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <input id="phone" type="tel" required maxlength="30">
+          </div>
+
+          <h2 class="section-title">Appointment Details</h2>
+
+          <div class="field">
+            <label for="service">Requested Service</label>
+            <select id="service" required>
+              <option value="">Select a service</option>
+              <option value="Website Design">Website Design</option>
+              <option value="Marketing Insights & Social Media">Marketing Insights & Social Media</option>
+              <option value="AI Business Efficiency Audit">AI Business Efficiency Audit</option>
+              <option value="Small Business Digital Presence Audit">Small Business Digital Presence Audit</option>
+              <option value="Grant + Funding Readiness">Grant + Funding Readiness</option>
+              <option value="SOP & Knowledge Base Creation">SOP & Knowledge Base Creation</option>
+              <option value="Customer Experience (CX) Audit">Customer Experience (CX) Audit</option>
+              <option value="Reputation & Review Management">Reputation & Review Management</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="preferredDate">Appointment Date</label>
+            <input id="preferredDate" type="date" required>
+          </div>
+
+          <div class="field">
+            <label for="preferredTime">Appointment Time</label>
+            <select id="preferredTime" required>
+              <option value="">Select a time</option>
+              <option value="9:00 AM">9:00 AM</option>
+              <option value="9:30 AM">9:30 AM</option>
+              <option value="10:00 AM">10:00 AM</option>
+              <option value="10:30 AM">10:30 AM</option>
+              <option value="11:00 AM">11:00 AM</option>
+              <option value="11:30 AM">11:30 AM</option>
+              <option value="12:00 PM">12:00 PM</option>
+              <option value="12:30 PM">12:30 PM</option>
+              <option value="1:00 PM">1:00 PM</option>
+              <option value="1:30 PM">1:30 PM</option>
+              <option value="2:00 PM">2:00 PM</option>
+              <option value="2:30 PM">2:30 PM</option>
+              <option value="3:00 PM">3:00 PM</option>
+              <option value="3:30 PM">3:30 PM</option>
+              <option value="4:00 PM">4:00 PM</option>
+              <option value="4:30 PM">4:30 PM</option>
+              <option value="5:00 PM">5:00 PM</option>
+            </select>
+          </div>
+
+          <button id="saveButton" type="submit">
+            Save Booking Changes
+          </button>
+        </form>
+
+        <div id="pastAppointmentNotice" class="notice hidden">
+          This appointment has already passed and can no longer be edited.
+          Please contact The Walking Web LLC if you need assistance arranging
+          another appointment.
+        </div>
+
+        
+<div class="notice">
+  Your original payment remains attached to your booking. You do not
+  need to pay again when changing your appointment.
+</div>
+
+<div class="notice">
+  <strong>Need to cancel your appointment?</strong>
+  <p>
+    For cancellations, please contact us at
+    <a href="mailto:contact@thewalkingweb.net">contact@thewalkingweb.net</a>
+    or call
+    <a href="tel:+17757759045">775-775-9045</a>.
+    Our hours are 9:30 AM–7:30 PM ET.
+  </p>
+</div>
+</div>
+
+
+      <div id="pageError" class="hidden">
+        <h1>Booking Unavailable</h1>
+        <p id="pageErrorText">
+          We couldn't load your booking. Please use the private management
+          link from your confirmation email or contact us for assistance.
+        </p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      © 2026 The Walking Web LLC. All rights reserved.
+    </footer>
+  </main>
+
+  <script>
+    const API_BASE = "https://walking-web-payments.areyhya.workers.dev";
+
+    const loadingMessage = document.getElementById("loadingMessage");
+    const bookingContent = document.getElementById("bookingContent");
+    const pageError = document.getElementById("pageError");
+    const pageErrorText = document.getElementById("pageErrorText");
+    const statusMessage = document.getElementById("statusMessage");
+    const bookingForm = document.getElementById("bookingForm");
+    const saveButton = document.getElementById("saveButton");
+    const pastAppointmentNotice = document.getElementById("pastAppointmentNotice");
+
+    let managementToken = "";
+    let originalBooking = null;
+    let canEditBooking = true;
+
+    function showMessage(message, type) {
+      statusMessage.textContent = message;
+      statusMessage.className = "message " + type;
+    }
+
+    function showPageError(message) {
+      loadingMessage.classList.add("hidden");
+      bookingContent.classList.add("hidden");
+      pageError.classList.remove("hidden");
+      pageErrorText.textContent = message;
+    }
+
+    function setEditable(editable) {
+  canEditBooking = editable;
+
+  document.querySelectorAll(
+    "#phone, #service, #preferredDate, #preferredTime"
+  ).forEach(field => {
+    field.disabled = !editable;
+  });
+
+  saveButton.disabled = !editable;
+  saveButton.classList.toggle("hidden", !editable);
+  pastAppointmentNotice.classList.toggle("hidden", editable);
+}
+
+    async function loadBooking() {
+      const hash = window.location.hash;
+
+      if (!hash || !hash.startsWith("#token=")) {
+        showPageError(
+          "Your private booking link is missing its security token. Please open the original link from your confirmation email."
+        );
+        return;
+      }
+
+      try {
+    managementToken = decodeURIComponent(hash.substring(7));
+  } catch (error) {
+  showPageError(
+    "Your booking link appears to be invalid. Please use the original link from your confirmation email."
+  );
+  return;
+}
+
+      try {
+        const response = await fetch(API_BASE + "/api/get-booking", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            token: managementToken
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+          throw new Error(
+            result.message || "We couldn't retrieve your booking."
+          );
+        }
+
+        originalBooking = result.booking || result;
+
+        document.getElementById("customerName").value =
+          originalBooking.name || "";
+
+        document.getElementById("company").value =
+          originalBooking.company || "";
+
+        document.getElementById("email").value =
+          originalBooking.email || "";
+
+        document.getElementById("phone").value =
+          originalBooking.phone || "";
+
+        document.getElementById("service").value =
+          originalBooking.service || "";
+
+        document.getElementById("preferredDate").value =
+          originalBooking.preferredDate || "";
+
+        document.getElementById("preferredTime").value =
+          originalBooking.preferredTime || "";
+
+        const editable = result.editable === true;
+
+        loadingMessage.classList.add("hidden");
+        bookingContent.classList.remove("hidden");
+
+        setEditable(editable);
+
+        if (!editable) {
+          showMessage(
+            "This appointment has passed. Your booking details are available for reference, but changes are no longer permitted.",
+            "info"
+          );
+        }
+      } catch (error) {
+        showPageError(
+          error.message || "Something went wrong while loading your booking."
+        );
+      }
+    }
+
+    bookingForm.addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      if (!canEditBooking) {
+        showMessage(
+          "This appointment can no longer be edited.",
+          "error"
+        );
+        return;
+      }
+
+      const changes = {
+        phone: document.getElementById("phone").value.trim(),
+        service: document.getElementById("service").value,
+        preferredDate: document.getElementById("preferredDate").value,
+        preferredTime: document.getElementById("preferredTime").value
+      };
+
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving Changes...";
+
+      try {
+        const response = await fetch(API_BASE + "/api/update-booking", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            token: managementToken,
+            changes
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+          throw new Error(
+            result.message || "We couldn't save your changes."
+          );
+        }
+
+        showMessage(
+    "Your booking changes have been saved successfully. Please check your inbox for a confirmation from The Walking Web LLC. If you don't receive one, contact us for assistance.",
+    "success"
+    );
+
+        originalBooking = {
+          ...originalBooking,
+          ...changes
+        };
+
+        document.getElementById("phone").value = changes.phone;
+        document.getElementById("service").value = changes.service;
+        document.getElementById("preferredDate").value = changes.preferredDate;
+        document.getElementById("preferredTime").value = changes.preferredTime;
+
+      } catch (error) {
+        showMessage(
+          error.message || "Something went wrong. Please try again.",
+          "error"
+        );
+      } finally {
+    saveButton.disabled = !canEditBooking;
+    saveButton.textContent = "Save Booking Changes";
+    saveButton.classList.toggle("hidden", !canEditBooking);
+        }
+      }
+    });
+
+    loadBooking();
+  </script>
+</body>
+</html>
